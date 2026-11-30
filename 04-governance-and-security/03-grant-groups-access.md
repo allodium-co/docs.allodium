@@ -59,6 +59,9 @@ catalog, create a role `analysts_read` with these grants on the catalog:
 
 Then give `analysts_read` to `analysts`.
 
+Members can query a view that someone else created only if it was created
+with `SECURITY INVOKER`. See [views](04-sql-access.md#views).
+
 A user sees a catalog only if one of their groups may list its schemas. A
 group whose grants cover a single schema can use it, but its members won't
 find the catalog in the list without `NAMESPACE_LIST`.
