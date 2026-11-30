@@ -1,6 +1,6 @@
 ---
 title: SQL Access
-description: How your catalog grants decide what each user can read and write through SQL, and the limits that apply.
+description: How your catalog grants decide what each user can read and write through SQL, how to create views others can read, and the limits that apply.
 order: 4
 ---
 
@@ -8,8 +8,8 @@ order: 4
 
 Every SQL query in a workspace runs as the user who sent it. The grants on
 their groups' catalog roles decide which tables the query can read or
-write. This page explains how that works, which grants a query needs, and
-the limits that apply.
+write. This page explains how that works, which grants a query needs, how
+to create views other users can read, and the limits that apply.
 
 ## How a query is authorized
 
@@ -43,6 +43,7 @@ table.
 | Query a table                             | `TABLE_READ_DATA` on the table, or on its schema or the catalog |
 | See the catalog and its schemas (`SHOW SCHEMAS`) | `NAMESPACE_LIST` on the catalog                    |
 | See a schema's tables (`SHOW TABLES`)     | `NAMESPACE_READ_PROPERTIES` and `TABLE_LIST` on the schema |
+| Query a view created with `SECURITY INVOKER` | `VIEW_READ_PROPERTIES` on the view, or on its schema or the catalog, and `TABLE_READ_DATA` on each table the view reads |
 
 Metadata-only grants aren't enough. A user with `TABLE_READ_PROPERTIES` but
 not `TABLE_READ_DATA` can open the table in the catalog, but a query on it
@@ -55,6 +56,57 @@ Listing grants are separate from read grants. A user with only
 
 For a worked example, see
 [one table](03-grant-groups-access.md#example-one-table).
+
+## Views
+
+Create views with `SECURITY INVOKER`, so that other users can read them:
+
+```sql
+CREATE VIEW lakehouse.sales.v_orders SECURITY INVOKER AS
+SELECT id, item FROM lakehouse.sales.orders;
+```
+
+An invoker view runs with the reader's own grants. Anyone whose grants
+cover the view (`VIEW_READ_PROPERTIES`) and the tables it reads
+(`TABLE_READ_DATA`) can query it. No one sees more through the view than
+they could read from its tables directly.
+
+### Views created without SECURITY INVOKER
+
+A view created without a `SECURITY` clause is a `SECURITY DEFINER` view.
+That is the SQL engine's default, and no setting changes it. Only the
+view's owner can read a definer view. Every other user gets this error,
+even with grants on the view and on its tables:
+
+```text
+INVALID_VIEW: Failed analyzing stored view 'lakehouse.sales.v_orders': Failed to load view 'orders'
+```
+
+The name at the end is a table the view reads, not a missing view.
+
+This is deliberate. A definer view runs as its owner, so it would otherwise
+lend its readers the owner's grants. The warehouse runs it under the
+owner's name but without the owner's access token, so the catalog refuses
+it. A reader never gets the owner's access through a view.
+
+Because the owner can still read their own definer view, it can look fine
+until someone else queries it. To check a view, run
+`SHOW CREATE VIEW lakehouse.sales.v_orders`: a definer view shows
+`SECURITY DEFINER`. To fix it, recreate the view with `SECURITY INVOKER`.
+
+### dbt
+
+dbt-trino also creates views as `SECURITY DEFINER`, unless you set
+`view_security`. Set it once for the whole project in `dbt_project.yml`:
+
+```yaml
+models:
+  +view_security: invoker
+```
+
+Without it, only the identity that ran dbt, often a service account, can
+read the views it builds. After you add the setting, run dbt again. It
+rebuilds each view as an invoker view.
 
 ## Write time limit
 
