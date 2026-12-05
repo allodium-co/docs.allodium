@@ -127,6 +127,9 @@ If your email address already has an Allodium login, you'll see "An account
 with this email already exists". That means the connection works. See
 [signing in with an existing Allodium login](/docs/governance-and-security/single-sign-on#signing-in-with-an-existing-allodium-login).
 
+Next, link your login and turn passwords off: see
+[require sign-in through your identity provider](/docs/governance-and-security/single-sign-on/require-sign-in-through-your-identity-provider).
+
 ## Replacing the client secret
 
 Okta keeps up to two client secrets on an app, so you can replace one without a
