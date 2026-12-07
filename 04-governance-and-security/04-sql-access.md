@@ -127,6 +127,10 @@ statements. A separate path for long-running writes isn't available yet.
 
 ## Spark
 
+**Spark is experimental.** Trino is the supported engine. Spark doesn't
+apply row filters or column masks, and it isn't allowed on tables that have
+them. It has no stability promise. See [Engines](/docs/engines).
+
 Spark isn't yet part of governed multi-user workspaces.
 
 Spark executors read storage with a key that covers the whole bucket. Your
@@ -134,4 +138,4 @@ catalog grants don't limit what Spark code can read: anyone who can run
 Spark code in a workspace can read the data of every table in the bucket.
 
 Use Spark only in a workspace where everyone who can run Spark code may read
-all of its data.
+all of its data. See [Spark](/docs/engines/spark).
