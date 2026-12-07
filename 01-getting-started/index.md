@@ -9,7 +9,8 @@ order: 1
 Allodium is a data platform you run in your own infrastructure. The control
 plane orchestrates workspaces and compute; the data plane — your own
 Kubernetes cluster, with your own object storage — is where your data
-actually lives and where Trino and Spark actually run. Allodium never asks
+actually lives and where Trino and Spark actually run (Trino is the
+supported engine; Spark is [experimental](/docs/engines/spark)). Allodium never asks
 for cloud credentials and never provisions anything inside your account: you
 deploy the data plane yourself, using values the control plane gives you.
 

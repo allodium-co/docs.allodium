@@ -21,6 +21,8 @@ operate, and govern it.
   workspaces API for programmatic access.
 - **[Governance & Security](/docs/governance-and-security)** — identity,
   access control, and audit logging.
+- **[Engines](/docs/engines)** — Trino, the supported engine, and Spark,
+  which is experimental.
 
 Use the sidebar to browse a section in full, or jump straight to a page from
 the links above.
